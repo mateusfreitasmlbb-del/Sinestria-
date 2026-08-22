@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinestria AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 10px;
+        }
+
+        #historico {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            background-color: #242424;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .entrada-container {
+            display: flex;
+            gap: 8px;
+            height: 50px;
+        }
+
+        #campo-texto {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #btn-enviar {
+            width: 30%;
+            background-color: #00bfff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #btn-enviar:active {
+            opacity: 0.8;
+        }
+
+        .user-text {
+            color: #00FF00;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="historico">Sinestria: Oi! Como vc se chama?<br></div>
+
+    <div class="entrada-container">
+        <input type="text" id="campo-texto" placeholder="Digite aqui..." onkeypress="checarTecla(event)">
+        <button id="btn-enviar" onclick="enviarMensagem()">Enviar</button>
+    </div>
+
+    <script>
+        let nomeUsuario = "";
+
+        function checarTecla(event) {
+            if (event.key === "Enter") {
+                enviarMensagem();
+            }
+        }
+
+        function enviarMensagem() {
+            const campo = document.getElementById("campo-texto");
+            const historico = document.getElementById("historico");
+            let texto = campo.value.trim();
+
+            if (!texto) return;
+
+            const corretor = {
+                "vc": "você",
+                "tb": "também",
+                "pq": "porque",
+                "mn": "mano"
+            };
+
+            for (let erro in corretor) {
+                const regex = new RegExp("\\b" + erro + "\\b", "gi");
+                texto = texto.replace(regex, corretor[erro]);
+            }
+
+            historico.innerHTML += `<br><span class="user-text">você: ${texto}</span>`;
+            campo.value = "";
+
+            const textoLimpo = texto.toLowerCase();
+            let resposta = "";
+
+            if (!nomeUsuario) {
+                nomeUsuario = texto;
+                resposta = `Prazer, ${nomeUsuario}! Agora já sei quem você é.`;
+            } else if (textoLimpo.includes("nome")) {
+                resposta = `Seu nome é ${nomeUsuario}!`;
+            } else if (["oi", "olá", "ola", "oie"].some(o => textoLimpo.includes(o))) {
+                resposta = `Oi, ${nomeUsuario}! Como posso te ajudar?`;
+            } else if (textoLimpo.includes("tudo bem") || textoLimpo.includes("como vai")) {
+                resposta = "Comigo está tudo ótimo! E com você?";
+            } else if (textoLimpo.includes("o que voce faz") || textoLimpo.includes("o que vc faz")) {
+                resposta = "Eu sou sua assistente pessoal em desenvolvimento!";
+            } else if (textoLimpo.includes("quem te criou") || textoLimpo.includes("quem e seu criador")) {
+                resposta = `Eu fui criada por você, ${nomeUsuario}!`;
+            } else if (/[\+\-\*\/]/.test(textoLimpo)) {
+                try {
+                    const expressao = textoLimpo.replace(/[^0-9\+\-\*\/\.]/g, '');
+                    const resultado = Function(`'use strict'; return (${expressao})`)();
+                    resposta = `O resultado da conta é ${resultado}`;
+                } catch {
+                    resposta = "Tentei calcular, mas essa conta está meio estranha!";
+                }
+            } else {
+                resposta = "Ainda não sei responder isso, mas vou guardar na memória!";
+            }
+
+            historico.innerHTML += `<br>Sinestria: ${resposta}`;
+            historico.scrollTop = historico.scrollHeight;
+        }
+    </script>
+</body>
+</html>
